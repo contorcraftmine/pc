@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как собрать компьютер — гайд + игра-симулятор</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0b0f17;
+    --card: #131a26;
+    --card2: #1a2333;
+    --text: #e8edf5;
+    --muted: #8b98ad;
+    --accent: #4f8cff;
+    --accent2: #22d3a6;
+    --danger: #ff5c7a;
+    --warn: #ffb020;
+    --border: #243044;
+    --radius: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(600px circle at 15% 10%, rgba(79,140,255,.18), transparent 60%),
+      radial-gradient(500px circle at 85% 30%, rgba(34,211,166,.12), transparent 60%),
+      radial-gradient(700px circle at 50% 100%, rgba(79,140,255,.10), transparent 60%);
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- Шапка ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(11,15,23,.75);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    font-size: 1rem;
+  }
+
+  .nav-links { display: flex; gap: 22px; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .92rem;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 80px 0 60px; text-align: center; }
+
+  .hero .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(79,140,255,.12);
+    border: 1px solid rgba(79,140,255,.3);
+    color: var(--accent);
+    font-size: .82rem;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero p {
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto 34px;
+    font-size: 1.05rem;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: .95rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: transform .15s, box-shadow .15s, background .2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #6ea8ff);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(79,140,255,.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(79,140,255,.45); }
+
+  .btn-ghost {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--card2); }
+
+  /* ---------- Секции ---------- */
+  section { padding: 60px 0; }
+
+  .section-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin-bottom: 10px;
+  }
+
+  .section-sub {
+    color: var(--muted);
+    margin-bottom: 34px;
+    max-width: 640px;
+  }
+
+  /* ---------- Комплектующие ---------- */
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .part-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: transform .2s, border-color .2s;
+  }
+
+  .part-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(79,140,255,.5);
+  }
+
+  .part-icon { font-size: 1.8rem; margin-bottom: 12px; display: block; }
+  .part-card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .part-card p { color: var(--muted); font-size: .88rem; }
+
+  /* ---------- Чек-лист ---------- */
+  .checklist {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+  }
+
+  .checklist h3 { margin-bottom: 6px; font-size: 1.15rem; }
+  .checklist .hint { color: var(--muted); font-size: .88rem; margin-bottom: 18px; }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s;
+    user-select: none;
+  }
+
+  .check-item:hover { background: var(--card2); }
+  .check-item input { display: none; }
+
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    font-size: .8rem;
+    color: transparent;
+  }
+
+  .check-item input:checked + .check-box {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #06251c;
+  }
+
+  .check-item input:checked ~ .check-text {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .check-text { font-size: .95rem; }
+
+  .progress-wrap {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .progress-bar {
+    height: 10px;
+    background: var(--card2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+
+  .progress-label {
+    margin-top: 8px;
+    font-size: .85rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ---------- Шаги ---------- */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+
+  .step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .step.open { border-color: rgba(79,140,255,.45); }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(79,140,255,.14);
+    color: var(--accent);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+
+  .step-title { font-weight: 700; font-size: 1.05rem; flex: 1; }
+  .step-arrow { color: var(--muted); transition: transform .25s; font-size: .8rem; }
+  .step.open .step-arrow { transform: rotate(90deg); }
+
+  .step-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease;
+  }
+
+  .step.open .step-body { max-height: 600px; }
+
+  .step-body-inner {
+    padding: 0 22px 22px 78px;
+    color: var(--muted);
+    font-size: .95rem;
+  }
+
+  .step-body-inner ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .step-body-inner strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .step-body-inner { padding-left: 22px; }
+  }
+
+  /* ---------- Советы ---------- */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .tip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .tip h4 { font-size: .98rem; margin-bottom: 6px; }
+  .tip p { color: var(--muted); font-size: .88rem; }
+
+  /* ---------- Предупреждение ---------- */
+  .warning {
+    display: flex;
+    gap: 16px;
+    background: rgba(255,92,122,.08);
+    border: 1px solid rgba(255,92,122,.3);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-top: 26px;
+  }
+
+  .warning .icon { font-size: 1.4rem; flex-shrink: 0; }
+  .warning p { color: #ffb3c1; font-size: .92rem; }
+  .warning strong { color: #fff; }
+
+  /* ---------- Футер ---------- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 34px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: .88rem;
+  }
+
+  /* ---------- Анимация появления ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     ИГРА-СИМУЛЯТОР
+     ============================================================ */
+  .game-wrap {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .game-inner {
+    position: relative;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Экран старта игры */
+  .game-start {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px 24px;
+    background: rgba(11,15,23,.96);
+    backdrop-filter: blur(8px);
+    transition: opacity .4s, visibility .4s;
+  }
+
+  .game-start.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .game-start h3 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .game-start h3 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .game-start p {
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 22px;
+    font-size: .92rem;
+  }
+
+  .difficulty {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .diff-btn {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all .2s;
+    text-align: left;
+    min-width: 130px;
+  }
+
+  .diff-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .diff-btn.active {
+    border-color: var(--accent);
+    background: rgba(79,140,255,.14);
+    box-shadow: 0 0 0 3px rgba(79,140,255,.15);
+  }
+
+  .diff-btn .d-name { font-weight: 700; font-size: .88rem; }
+  .diff-btn .d-desc { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+
+  .game-start-btn {
+    padding: 13px 32px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 800;
+    font-size: .95rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #6ea8ff);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(79,140,255,.4);
+    transition: transform .15s, box-shadow .15s;
+  }
+
+  .game-start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 34px rgba(79,140,255,.5);
+  }
+
+  /* Игровой экран */
+  .game-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  /* HUD */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    flex-wrap: wrap;
+  }
+
+  .hud-group { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+  .hud-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .hud-item .val {
+    font-weight: 800;
+    color: var(--text);
+    font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hud-item .val.good { color: var(--accent2); }
+  .hud-item .val.warn { color: var(--warn); }
+  .hud-item .val.bad { color: var(--danger); }
+
+  .hud-title {
+    font-weight: 800;
+    font-size: .88rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .hud-title .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 8px var(--accent2);
+    animation: pulse 1.6s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .4; }
+  }
+
+  .hud-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: .76rem;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .hud-btn:hover { background: #22304a; }
+
+  /* Поле игры */
+  .game-board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  @media (max-width: 780px) {
+    .game-board { grid-template-columns: 1fr; }
+  }
+
+  /* Панель деталей */
+  .parts-panel {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+    max-height: 440px;
+  }
+
+  .parts-panel::-webkit-scrollbar { width: 5px; }
+  .parts-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .panel-label {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 2px 4px;
+  }
+
+  .gpart {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: grab;
+    transition: transform .15s, border-color .2s, opacity .2s, box-shadow .2s;
+  }
+
+  .gpart:hover {
+    border-color: rgba(79,140,255,.6);
+    transform: translateX(3px);
+    box-shadow: 0 5px 16px rgba(79,140,255,.14);
+  }
+
+  .gpart.dragging {
+    opacity: .4;
+    cursor: grabbing;
+    transform: scale(.97);
+  }
+
+  .gpart.placed {
+    opacity: .28;
+    pointer-events: none;
+    filter: grayscale(.6);
+  }
+
+  .gpart .p-ico { font-size: 1.25rem; flex-shrink: 0; }
+  .gpart .p-txt { flex: 1; min-width: 0; }
+  .gpart .p-name { font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gpart .p-spec { font-size: .68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .gpart .p-tag {
+    font-size: .62rem;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(79,140,255,.14);
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Корпус */
+  .case-area {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+  }
+
+  .case-title {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .case-title .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #334155;
+    transition: background .3s, box-shadow .3s;
+  }
+
+  .case-title .led.on {
+    background: var(--accent2);
+    box-shadow: 0 0 10px var(--accent2);
+  }
+
+  .case {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    padding: 10px;
+    border: 2px dashed var(--border);
+    border-radius: 11px;
+    background: linear-gradient(160deg, #0a1018, #060a10);
+    transition: border-color .2s, background .2s;
+    min-height: 280px;
+  }
+
+  .case.drag-over {
+    border-color: var(--accent);
+    background: linear-gradient(160deg, #0e1830, #060a10);
+    box-shadow: inset 0 0 40px rgba(79,140,255,.08);
+  }
+
+  .case.shake {
+    animation: shake .4s;
+    border-color: var(--danger) !important;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .gslot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.06);
+    min-height: 48px;
+    transition: all .2s;
+  }
+
+  .gslot.filled {
+    background: rgba(34,211,166,.08);
+    border-color: rgba(34,211,166,.4);
+    box-shadow: 0 0 0 1px rgba(34,211,166,.15), inset 0 0 20px rgba(34,211,166,.04);
+  }
+
+  .gslot.hint {
+    border-color: var(--accent);
+    background: rgba(79,140,255,.1);
+    animation: hintPulse 1s infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79,140,255,.4); }
+    50% { box-shadow: 0 0 0 6px rgba(79,140,255,0); }
+  }
+
+  .gslot .s-label {
+    font-size: .64rem;
+    color: var(--muted);
+    width: 66px;
+    flex-shrink: 0;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  .gslot .s-content {
+    flex: 1;
+    font-size: .78rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .gslot .s-content .empty {
+    color: #3d4a5e;
+    font-style: italic;
+    font-size: .74rem;
+  }
+
+  .gslot .s-content .s-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .gslot .s-remove {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: .82rem;
+    padding: 3px 5px;
+    border-radius: 5px;
+    transition: color .2s, background .2s;
+    flex-shrink: 0;
+  }
+  .gslot .s-remove:hover { color: var(--danger); background: rgba(255,92,122,.12); }
+
+  .gslot[data-slot="gpu"],
+  .gslot[data-slot="storage"] { grid-column: 1 / -1; }
+
+  /* Экран загрузки */
+  .boot-screen {
+    position: absolute;
+    inset: 0;
+    background: #030508;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: 'Courier New', monospace;
+    font-size: .8rem;
+    color: var(--accent2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s;
+    z-index: 5;
+    text-align: left;
+  }
+
+  .boot-screen.show { opacity: 1; pointer-events: auto; }
+
+  .boot-screen .boot-inner { width: 100%; max-width: 400px; }
+
+  .boot-screen .line {
+    margin-bottom: 5px;
+    opacity: 0;
+    animation: bootLine .35s forwards;
+    white-space: nowrap;
+  }
+
+  .boot-screen .line.ok::after { content: ' OK'; color: var(--accent2); }
+
+  @keyframes bootLine { to { opacity: 1; } }
+
+  .boot-screen .final {
+    margin-top: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    opacity: 0;
+    animation: bootLine .4s forwards;
+  }
+
+  /* Кнопка питания */
+  .power-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .power-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 11px;
+    border: none;
+    font-weight: 800;
+    font-size: .86rem;
+    cursor: pointer;
+    background: linear-gradient(135deg, #334155, #475569);
+    color: #94a3b8;
+    transition: all .25s;
+  }
+
+  .power-btn:not(:disabled) {
+    background: linear-gradient(135deg, var(--accent2), #3ee8c0);
+    color: #052e24;
+    box-shadow: 0 8px 24px rgba(34,211,166,.35);
+    animation: powerGlow 1.8s infinite;
+  }
+
+  .power-btn:not(:disabled):hover { transform: translateY(-2px); }
+  .power-btn:disabled { cursor: not-allowed; }
+
+  @keyframes powerGlow {
+    0%, 100% { box-shadow: 0 8px 24px rgba(34,211,166,.35); }
+    50% { box-shadow: 0 8px 34px rgba(34,211,166,.65); }
+  }
+
+  /* Статус-бар */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-size: .82rem;
+    min-height: 40px;
+    transition: all .3s;
+  }
+
+  .status-bar .s-ico { font-size: 1rem; }
+
+  .status-bar.ok { border-color: rgba(34,211,166,.5); background: rgba(34,211,166,.07); color: var(--accent2); }
+  .status-bar.err { border-color: rgba(255,92,122,.5); background: rgba(255,92,122,.07); color: #ffb3c1; }
+  .status-bar.warn { border-color: rgba(255,176,32,.5); background: rgba(255,176,32,.07); color: var(--warn); }
+
+  /* Тосты (внутри игры) */
+  .game-toasts {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  .gtoast {
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: .8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.5);
+    animation: toastIn .3s ease, toastOut .3s ease 2.2s forwards;
+    white-space: nowrap;
+  }
+
+  .gtoast.ok { border-color: rgba(34,211,166,.5); color: var(--accent2); }
+  .gtoast.err { border-color: rgba(255,92,122,.5); color: #ffb3c1; }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-12px) scale(.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes toastOut {
+    to { opacity: 0; transform: translateY(-12px) scale(.95); }
+  }
+
+  /* Экран победы */
+  .win-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5,8,13,.92);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .4s, visibility .4s;
+    padding: 20px;
+  }
+
+  .win-screen.show { opacity: 1; visibility: visible; }
+
+  .win-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px 28px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    animation: winIn .5s cubic-bezier(.2,.9,.3,1.2);
+  }
+
+  @keyframes winIn {
+    from { transform: scale(.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .win-emoji { font-size: 2.8rem; margin-bottom: 8px; }
+
+  .win-card h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .win-card p { color: var(--muted); margin-bottom: 18px; font-size: .88rem; }
+
+  .win-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .win-stat {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: left;
+  }
+
+  .win-stat .ws-label { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .win-stat .ws-val { font-size: 1.1rem; font-weight: 800; margin-top: 2px; }
+  .win-stat .ws-val.good { color: var(--accent2); }
+  .win-stat .ws-val.warn { color: var(--warn); }
+
+  .win-btns { display: flex; gap: 8px; }
+
+  .win-btns button {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    font-size: .84rem;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+
+  .win-btns .again {
+    background: linear-gradient(135deg, var(--accent), #6ea8ff);
+    color: #fff;
+  }
+
+  .win-btns .again:hover { transform: translateY(-2px); }
+
+  .win-btns .menu {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .win-btns .menu:hover { background: #22304a; }
+
+  @media (max-width: 780px) {
+    .game-board { grid-template-columns: 1fr; }
+    .parts-panel { max-height: 160px; }
+    .case { grid-template-columns: 1fr; }
+    .gslot[data-slot="gpu"],
+    .gslot[data-slot="storage"] { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header>
+  <div class="container nav">
+    <div class="logo"><span>🛠</span> PC Сборка</div>
+    <ul class="nav-links">
+      <li><a href="#parts">Комплектующие</a></li>
+      <li><a href="#checklist">Чек-лист</a></li>
+      <li><a href="#steps">Шаги</a></li>
+      <li><a href="#game">Игра</a></li>
+      <li><a href="#tips">Советы</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="badge">Пошаговый гайд + игра-симулятор</div>
+      <h1>Собери свой <em>компьютер</em> сам</h1>
+      <p>От выбора комплектующих до первого запуска — разберём каждый этап так, чтобы справился даже тот, кто никогда не держал отвёртку в руках. А в конце — сыграй в симулятор сборки!</p>
+      <div class="hero-btns">
+        <a href="#steps" class="btn btn-primary">Начать сборку →</a>
+        <a href="#game" class="btn btn-ghost">🎮 Играть</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- КОМПЛЕКТУЮЩИЕ -->
+  <section id="parts">
+    <div class="container">
+      <h2 class="section-title reveal">Что понадобится</h2>
+      <p class="section-sub reveal">Базовый набор комплектующих. Всё должно быть совместимо между собой — проверяйте сокет, форм-фактор и разъёмы.</p>
+
+      <div class="parts-grid">
+        <div class="part-card reveal">
+          <span class="part-icon">🧠</span>
+          <h3>Процессор (CPU)</h3>
+          <p>«Мозг» компьютера. Смотрите на сокет и количество ядер.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">🔲</span>
+          <h3>Материнская плата</h3>
+          <p>Связывает все компоненты. Должна подходить под сокет CPU.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">🎮</span>
+          <h3>Видеокарта (GPU)</h3>
+          <p>Отвечает за графику и игры. Проверьте длину и питание.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">💾</span>
+          <h3>Оперативная память</h3>
+          <p>16–32 ГБ DDR4/DDR5. Ставьте планки парами для двухканала.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">⚡</span>
+          <h3>Блок питания</h3>
+          <p>Сердце системы. Берите с запасом мощности и хорошим брендом.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">📦</span>
+          <h3>Корпус</h3>
+          <p>Вмещает всё и обеспечивает продув. Смотрите форм-фактор платы.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">❄️</span>
+          <h3>Охлаждение</h3>
+          <p>Кулер CPU и корпусные вентиляторы. Не экономьте на тишине.</p>
+        </div>
+        <div class="part-card reveal">
+          <span class="part-icon">💿</span>
+          <h3>Накопитель</h3>
+          <p>SSD NVMe для системы + HDD или SSD для файлов.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЧЕК-ЛИСТ -->
+  <section id="checklist">
+    <div class="container">
+      <h2 class="section-title reveal">Чек-лист перед покупкой</h2>
+      <p class="section-sub reveal">Отмечайте пункты — прогресс сохраняется в браузере.</p>
+
+      <div class="checklist reveal">
+        <h3>Проверьте совместимость</h3>
+        <p class="hint">Кликните по пункту, чтобы отметить</p>
+
+        <label class="check-item">
+          <input type="checkbox" data-id="c1">
+          <span class="check-box">✓</span>
+          <span class="check-text">Сокет процессора совпадает с материнской платой</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c2">
+          <span class="check-box">✓</span>
+          <span class="check-text">Тип памяти (DDR4/DDR5) поддерживается платой</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c3">
+          <span class="check-box">✓</span>
+          <span class="check-text">Форм-фактор платы (ATX/mATX/ITX) подходит корпусу</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c4">
+          <span class="check-box">✓</span>
+          <span class="check-text">Длина видеокарты помещается в корпус</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c5">
+          <span class="check-box">✓</span>
+          <span class="check-text">Мощности блока питания хватает с запасом 20–30%</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c6">
+          <span class="check-box">✓</span>
+          <span class="check-text">Кулер CPU подходит по сокету и высоте</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c7">
+          <span class="check-box">✓</span>
+          <span class="check-text">Есть нужные разъёмы питания для GPU</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-id="c8">
+          <span class="check-box">✓</span>
+          <span class="check-text">В материнской плате есть слоты M.2 / SATA для накопителей</span>
+        </label>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label">
+            <span>Готовность к покупке</span>
+            <span id="progressText">0 / 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ШАГИ -->
+  <section id="steps">
+    <div class="container">
+      <h2 class="section-title reveal">Пошаговая сборка</h2>
+      <p class="section-sub reveal">Нажмите на шаг, чтобы раскрыть подробности. Не торопитесь — аккуратность важнее скорости.</p>
+
+      <div class="steps">
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">1</div>
+            <div class="step-title">Подготовка рабочего места</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li><strong>Стол</strong> — ровная поверхность, лучше без ворса.</li>
+                <li><strong>Антистатический браслет</strong> или просто коснитесь металлического предмета перед работой.</li>
+                <li><strong>Отвёртка</strong> Phillips #2 и стяжки для кабелей.</li>
+                <li>Достаньте комплектующие из коробок, но не выкидывайте упаковку — пригодится для гарантии.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">2</div>
+            <div class="step-title">Установка процессора</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Откройте защёлку сокета на материнской плате.</li>
+                <li>Ориентируйтесь по <strong>золотому треугольнику</strong> на CPU — он должен совпасть с меткой на сокете.</li>
+                <li>Опустите процессор аккуратно, без нажима. Затем закройте защёлку.</li>
+                <li>Не трогайте пальцами контакты и ножки.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">3</div>
+            <div class="step-title">Установка кулера CPU</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Нанесите <strong>термопасту</strong> размером с горошину в центр крышки CPU (если её нет на кулере).</li>
+                <li>Закрепите радиатор крест-накрест, чтобы давление было равномерным.</li>
+                <li>Подключите вентилятор кулера к разъёму <strong>CPU_FAN</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">4</div>
+            <div class="step-title">Установка оперативной памяти</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Отогните защёлки слотов.</li>
+                <li>Совместите ключ на планке с ключом слота — планка вставится только в одном положении.</li>
+                <li>Нажмите до щелчка. Для двухканала ставьте в слоты <strong>A2 и B2</strong> (обычно 2-й и 4-й).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">5</div>
+            <div class="step-title">Установка накопителей</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li><strong>M.2 SSD</strong> — вставьте под углом 30°, прижмите и закрутите винтом.</li>
+                <li><strong>SATA SSD/HDD</strong> — закрепите в корзине корпуса, подключите кабель данных и питания.</li>
+                <li>Если на материнской плате есть радиатор M.2 — не забудьте снять защитную плёнку.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">6</div>
+            <div class="step-title">Установка материнской платы в корпус</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Вкрутите <strong>стойки</strong> в корпус под форм-фактор вашей платы.</li>
+                <li>Установите <strong>I/O-заглушку</strong> из комплекта платы в заднюю стенку корпуса.</li>
+                <li>Приложите плату, совместите отверстия и закрутите винты. Не перетягивайте.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">7</div>
+            <div class="step-title">Установка видеокарты</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Снимите заглушки с задней панели корпуса напротив слота <strong>PCIe x16</strong>.</li>
+                <li>Откройте защёлку слота, вставьте карту до щелчка.</li>
+                <li>Закрепите винтом к корпусу.</li>
+                <li>Подключите кабели питания <strong>6/8-pin</strong> от блока питания.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">8</div>
+            <div class="step-title">Установка блока питания и кабелей</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Закрепите БП в нижней части корпуса вентилятором вниз (если есть фильтр).</li>
+                <li>Подключите <strong>24-pin</strong> к плате, <strong>4/8-pin CPU</strong> — к питанию процессора.</li>
+                <li>Подключите питание GPU и накопителей.</li>
+                <li>Уложите кабели стяжками, чтобы не мешали потоку воздуха.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <div class="step-head">
+            <div class="step-num">9</div>
+            <div class="step-title">Первый запуск и BIOS</div>
+            <div class="step-arrow">▶</div>
+          </div>
+          <div class="step-body">
+            <div class="step-body-inner">
+              <ul>
+                <li>Подключите монитор к <strong>видеокарте</strong>, а не к материнской плате.</li>
+                <li>Включите БП, нажмите кнопку питания. Проверьте, крутятся ли вентиляторы.</li>
+                <li>Если нет изображения — проверьте питание CPU и память (переставьте планки).</li>
+                <li>Войдите в BIOS (обычно <strong>Del</strong> или <strong>F2</strong>), включите <strong>XMP/EXPO</strong> для памяти.</li>
+                <li>Установите Windows с флешки и драйверы с сайта производителя платы.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="warning reveal">
+        <div class="icon">⚠️</div>
+        <p><strong>Важно:</strong> все работы проводите только при <strong>выключенном питании</strong> и вынутом из розетки кабеле. Не прикасайтесь к контактам и не применяйте силу — если что-то не вставляется, проверьте ориентацию.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ИГРА -->
+  <section id="game">
+    <div class="container">
+      <h2 class="section-title reveal">🎮 Игра-симулятор сборки</h2>
+      <p class="section-sub reveal">Перетаскивай комплектующие в корпус, следи за совместимостью и запусти систему. Чем быстрее — тем больше очков.</p>
+
+      <div class="game-wrap reveal">
+        <div class="game-inner" id="gameInner">
+
+          <!-- Экран старта игры -->
+          <div class="game-start" id="gameStart">
+            <h3>Собери <em>компьютер</em></h3>
+            <p>Перетаскивай детали в корпус. На сложных уровнях есть таймер и проверка порядка сборки.</p>
+
+            <div class="difficulty" id="difficulty">
+              <button class="diff-btn active" data-diff="easy">
+                <div class="d-name">😌 Новичок</div>
+                <div class="d-desc">Без таймера · подсказки</div>
+              </button>
+              <button class="diff-btn" data-diff="normal">
+                <div class="d-name">⚙️ Любитель</div>
+                <div class="d-desc">90 секунд · порядок</div>
+              </button>
+              <button class="diff-btn" data-diff="hard">
+                <div class="d-name">🔥 Профи</div>
+                <div class="d-desc">50 секунд · без подсказок</div>
+              </button>
+            </div>
+
+            <button class="game-start-btn" id="startGameBtn">▶ Начать игру</button>
+          </div>
+
+          <!-- Игровой экран -->
+          <div class="game-screen">
+
+            <!-- HUD -->
+            <div class="hud">
+              <div class="hud-title"><span class="dot"></span> PC Builder</div>
+              <div class="hud-group">
+                <div class="hud-item">
+                  <span>⏱</span>
+                  <span class="val" id="hudTime">—</span>
+                </div>
+                <div class="hud-item">
+                  <span>⭐</span>
+                  <span class="val good" id="hudScore">0</span>
+                </div>
+                <div class="hud-item">
+                  <span>🧩</span>
+                  <span class="val" id="hudProgress">0/6</span>
+                </div>
+                <div class="hud-item">
+                  <span>❌</span>
+                  <span class="val" id="hudErrors">0</span>
+                </div>
+              </div>
+              <button class="hud-btn" id="restartGameBtn">↺ Заново</button>
+            </div>
+
+            <!-- Поле -->
+            <div class="game-board">
+
+              <!-- Детали -->
+              <div class="parts-panel" id="partsPanel">
+                <div class="panel-label">Комплектующие</div>
+              </div>
+
+              <!-- Корпус -->
+              <div class="case-area">
+                <div class="case-title">
+                  <span class="led" id="caseLed"></span>
+                  Корпус ПК — перетащи детали сюда
+                </div>
+
+                <div class="case" id="caseEl">
+                  <div class="gslot" data-slot="cpu">
+                    <div class="s-label">CPU</div>
+                    <div class="s-content"><span class="empty">пусто</span></div>
+                  </div>
+                  <div class="gslot" data-slot="mb">
+                    <div class="s-label">Плата</div>
+                    <div class="s-content"><span class="empty">пусто</span></div>
+                  </div>
+                  <div class="gslot" data-slot="ram">
+                    <div class="s-label">Память</div>
+                    <div class="s-content"><span class="empty">пусто</span></div>
+                  </div>
+                  <div class="gslot" data-slot="gpu">
+                    <div class="s-label">Видеокарта</div>
+                    <div class="s-content"><span class="empty">пусто</span></div>
+                  </div>
+                  <div class="gslot" data-slot="psu">
+                    <div class="s-label">БП</div>
+                    <div class="s-content"><span class="empty">пусто</span></div>
+                  </div>
+                  <div class="gslot" data-slot="storage">
+                    <div class="s-label">Накопитель</div>
+                    <div class="s-content"><span class="empty">пусто</span></div>
+                  </div>
+                </div>
+
+                <!-- Экран загрузки -->
+                <div class="boot-screen" id="bootScreen">
+                  <div class="boot-inner" id="bootInner"></div>
+                </div>
+
+                <div class="power-row">
+                  <button class="power-btn" id="powerBtn" disabled>⚡ Включить компьютер</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Статус -->
+            <div class="status-bar" id="statusBar">
+              <span class="s-ico">🧩</span>
+              <span id="statusText">Перетащи все комплектующие в корпус</span>
+            </div>
+          </div>
+
+          <!-- Тосты -->
+          <div class="game-toasts" id="gameToasts"></div>
+
+          <!-- Экран победы -->
+          <div class="win-screen" id="winScreen">
+            <div class="win-card">
+              <div class="win-emoji">🎉</div>
+              <h3>Компьютер собран!</h3>
+              <p>Система успешно запущена. Отличная работа!</p>
+
+              <div class="win-stats">
+                <div class="win-stat">
+                  <div class="ws-label">Время</div>
+                  <div class="ws-val good" id="winTime">0s</div>
+                </div>
+                <div class="win-stat">
+                  <div class="ws-label">Очки</div>
+                  <div class="ws-val good" id="winScore">0</div>
+                </div>
+                <div class="win-stat">
+                  <div class="ws-label">Ошибки</div>
+                  <div class="ws-val warn" id="winErrors">0</div>
+                </div>
+                <div class="win-stat">
+                  <div class="ws-label">Сложность</div>
+                  <div class="ws-val" id="winDiff">—</div>
+                </div>
+              </div>
+
+              <div class="win-btns">
+                <button class="again" id="againBtn">▶ Играть снова</button>
+                <button class="menu" id="menuBtn">🏠 В меню</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- СОВЕТЫ -->
+  <section id="tips">
+    <div class="container">
+      <h2 class="section-title reveal">Полезные советы</h2>
+      <p class="section-sub reveal">Небольшие правила, которые сэкономят вам нервы и деньги.</p>
+
+      <div class="tips-grid">
+        <div class="tip reveal">
+          <h4>Не экономьте на БП</h4>
+          <p>Дешёвый блок питания — главная причина выхода из строя всей системы. Берите сертифицированный 80 Plus Bronze и выше.</p>
+        </div>
+        <div class="tip reveal">
+          <h4>Два канала памяти</h4>
+          <p>Две планки по 8 ГБ работают быстрее, чем одна на 16 ГБ. Ставьте в слоты 2 и 4.</p>
+        </div>
+        <div class="tip reveal">
+          <h4>Проверяйте длину GPU</h4>
+          <p>Замерьте расстояние от слота PCIe до передней стенки корпуса — видеокарта может не влезть.</p>
+        </div>
+        <div class="tip reveal">
+          <h4>Обновляйте BIOS</h4>
+          <p>Новые процессоры иногда требуют свежей версии BIOS. Проверьте на сайте платы до сборки.</p>
+        </div>
+        <div class="tip reveal">
+          <h4>Продув важнее красоты</h4>
+          <p>2–3 корпусных вентилятора: фронт на вдув, зад и верх — на выдув. Это снизит температуры на 5–10°C.</p>
+        </div>
+        <div class="tip reveal">
+          <h4>Сохраняйте коробки</h4>
+          <p>Упаковка нужна для гарантийного обслуживания и безопасной перевозки комплектующих.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>🛠 PC Сборка — практический гайд и игра-симулятор. Собери компьютер, о котором мечтал.</p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   АККОРДЕОН ШАГОВ
+   ============================================================ */
+document.querySelectorAll('.step-head').forEach(head => {
+  head.addEventListener('click', () => {
+    const step = head.parentElement;
+    const isOpen = step.classList.contains('open');
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('open'));
+    if (!isOpen) step.classList.add('open');
+  });
+});
+
+/* ============================================================
+   ЧЕК-ЛИСТ
+   ============================================================ */
+const STORAGE_KEY = 'pc-build-checklist';
+const checks = document.querySelectorAll('.check-item input');
+const fill = document.getElementById('progressFill');
+const text = document.getElementById('progressText');
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    checks.forEach(c => { c.checked = !!saved[c.dataset.id]; });
+  } catch (e) {}
+  updateProgress();
+}
+
+function saveState() {
+  const state = {};
+  checks.forEach(c => { state[c.dataset.id] = c.checked; });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function updateProgress() {
+  const done = [...checks].filter(c => c.checked).length;
+  const pct = Math.round((done / checks.length) * 100);
+  fill.style.width = pct + '%';
+  text.textContent = `${done} / ${checks.length}`;
+}
+
+checks.forEach(c => {
+  c.addEventListener('change', () => {
+    saveState();
+    updateProgress();
+  });
+});
+
+loadState();
+
+/* ============================================================
+   АНИМАЦИЯ ПОЯВЛЕНИЯ
+   ============================================================ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ============================================================
+   ЗВУКИ
+   ============================================================ */
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { return null; }
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration = 0.12, type = 'sine', volume = 0.08) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + duration);
+}
+
+const SFX = {
+  place()   { playTone(520, 0.1, 'sine'); setTimeout(() => playTone(780, 0.12, 'sine'), 60); },
+  remove()  { playTone(300, 0.1, 'sine'); },
+  error()   { playTone(160, 0.22, 'sawtooth', 0.1); },
+  success() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'sine'), i * 90)); },
+  power()   { playTone(220, 0.3, 'triangle', 0.12); setTimeout(() => playTone(440, 0.4, 'triangle', 0.1), 150); },
+  tick()    { playTone(900, 0.04, 'square', 0.04); }
+};
+
+/* ============================================================
+   ДАННЫЕ ИГРЫ
+   ============================================================ */
+const PARTS = [
+  { id: 'cpu',     slot: 'cpu',     ico: '🧠', name: 'Ryzen 5 7600',      spec: 'AM5 · 6 ядер',     tag: 'CPU' },
+  { id: 'mb',      slot: 'mb',      ico: '🔲', name: 'B650M Board',       spec: 'AM5 · DDR5',       tag: 'Плата' },
+  { id: 'ram',     slot: 'ram',     ico: '💾', name: '16 ГБ DDR5',        spec: '2×8 · 5600 МГц',   tag: 'RAM' },
+  { id: 'gpu',     slot: 'gpu',     ico: '🎮', name: 'RTX 4060',          spec: '8 ГБ · 250 мм',    tag: 'GPU' },
+  { id: 'psu',     slot: 'psu',     ico: '⚡', name: 'БП 650W',           spec: '80+ Bronze',       tag: 'БП' },
+  { id: 'storage', slot: 'storage', ico: '💿', name: 'SSD NVMe 1 ТБ',     spec: 'PCIe 4.0',         tag: 'SSD' }
+];
+
+const REQUIRED = ['cpu', 'mb', 'ram', 'gpu', 'psu', 'storage'];
+
+const DIFFICULTY = {
+  easy:   { name: 'Новичок',  time: 0,   hints: true,  penalty: 0,  mult: 1.0 },
+  normal: { name: 'Любитель', time: 90,  hints: false, penalty: 10, mult: 1.5 },
+  hard:   { name: 'Профи',    time: 50,  hints: false, penalty: 20, mult: 2.5 }
+};
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+const state = {
+  diff: 'easy',
+  placed: {},
+  errors: 0,
+  score: 0,
+  timeLeft: 0,
+  totalTime: 0,
+  timerId: null,
+  running: false,
+  booted: false
+};
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+const gameStart   = $('gameStart');
+const partsPanel  = $('partsPanel');
+const caseEl      = $('caseEl');
+const powerBtn    = $('powerBtn');
+const bootScreen  = $('bootScreen');
+const bootInner   = $('bootInner');
+const statusBar   = $('statusBar');
+const statusText  = $('statusText');
+const gameToasts  = $('gameToasts');
+const winScreen   = $('winScreen');
+const caseLed     = $('caseLed');
+
+const hudTime     = $('hudTime');
+const hudScore    = $('hudScore');
+const hudProgress = $('hudProgress');
+const hudErrors   = $('hudErrors');
+
+/* ============================================================
+   ТОСТЫ
+   ============================================================ */
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = `gtoast ${type}`;
+  const ico = type === 'ok' ? '✅' : '❌';
+  el.innerHTML = `<span>${ico}</span><span>${msg}</span>`;
+  gameToasts.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+/* ============================================================
+   СТАТУС-БАР
+   ============================================================ */
+function setStatus(text, type = '') {
+  statusBar.className = 'status-bar ' + type;
+  statusBar.querySelector('.s-ico').textContent =
+    type === 'ok' ? '✅' : type === 'err' ? '❌' : type === 'warn' ? '⚠️' : '🧩';
+  statusText.textContent = text;
+}
+
+/* ============================================================
+   РЕНДЕР ДЕТАЛЕЙ
+   ============================================================ */
+function renderParts() {
+  partsPanel.innerHTML = '<div class="panel-label">Комплектующие</div>';
+
+  PARTS.forEach(p => {
+    const el = document.createElement('div');
+    const isPlaced = !!state.placed[p.slot];
+    el.className = 'gpart' + (isPlaced ? ' placed' : '');
+    el.draggable = !isPlaced;
+    el.dataset.id = p.id;
+    el.dataset.slot = p.slot;
+
+    el.innerHTML = `
+      <span class="p-ico">${p.ico}</span>
+      <div class="p-txt">
+        <div class="p-name">${p.name}</div>
+        <div class="p-spec">${p.spec}</div>
+      </div>
+      <span class="p-tag">${p.tag}</span>
+    `;
+
+    el.addEventListener('click', () => {
+      if (state.placed[p.slot] || !state.running) return;
+      tryPlace(p);
+    });
+
+    el.addEventListener('dragstart', e => {
+      if (isPlaced || !state.running) { e.preventDefault(); return; }
+      el.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', p.id);
+      e.dataTransfer.effectAllowed = 'move';
+      highlightSlot(p.slot, true);
+    });
+
+    el.addEventListener('dragend', () => {
+      el.classList.remove('dragging');
+      highlightSlot(p.slot, false);
+    });
+
+    partsPanel.appendChild(el);
+  });
+}
+
+function highlightSlot(slotName, on) {
+  const slot = caseEl.querySelector(`.gslot[data-slot="${slotName}"]`);
+  if (!slot) return;
+  if (on && !state.placed[slotName]) slot.classList.add('hint');
+  else slot.classList.remove('hint');
+}
+
+/* ============================================================
+   УСТАНОВКА
+   ============================================================ */
+function tryPlace(part) {
+  if (state.placed[part.slot]) return;
+
+  const diff = DIFFICULTY[state.diff];
+  const needsMbFirst = !diff.hints;
+
+  if (needsMbFirst && part.slot !== 'mb' && !state.placed.mb) {
+    state.errors++;
+    SFX.error();
+    caseEl.classList.add('shake');
+    setTimeout(() => caseEl.classList.remove('shake'), 450);
+    toast('Сначала установи материнскую плату!', 'err');
+    setStatus('Сначала установи материнскую плату — она основа всего.', 'err');
+    updateHUD();
+    return;
+  }
+
+  state.placed[part.slot] = part;
+  const slot = caseEl.querySelector(`.gslot[data-slot="${part.slot}"]`);
+  slot.classList.remove('hint');
+  slot.classList.add('filled');
+  slot.querySelector('.s-content').innerHTML = `
+    <span>${part.ico}</span>
+    <span class="s-name">${part.name}</span>
+    <button class="s-remove" title="Убрать">✕</button>
+  `;
+
+  slot.querySelector('.s-remove').addEventListener('click', e => {
+    e.stopPropagation();
+    removePart(part.slot);
+  });
+
+  SFX.place();
+  renderParts();
+  updateHUD();
+  checkCompletion();
+
+  if (DIFFICULTY[state.diff].hints) {
+    const remaining = PARTS.filter(p => !state.placed[p.slot]);
+    if (remaining.length) {
+      const next = remaining[0];
+      const nextSlot = caseEl.querySelector(`.gslot[data-slot="${next.slot}"]`);
+      if (nextSlot) nextSlot.classList.add('hint');
+    }
+  }
+}
+
+function removePart(slotName) {
+  if (!state.running || state.booted) return;
+  delete state.placed[slotName];
+  const slot = caseEl.querySelector(`.gslot[data-slot="${slotName}"]`);
+  slot.classList.remove('filled');
+  slot.querySelector('.s-content').innerHTML = '<span class="empty">пусто</span>';
+
+  SFX.remove();
+  renderParts();
+  updateHUD();
+  setStatus('Деталь убрана. Продолжай сборку!', '');
+}
+
+/* ============================================================
+   ПРОВЕРКА ЗАВЕРШЕНИЯ
+   ============================================================ */
+function checkCompletion() {
+  const done = REQUIRED.every(s => state.placed[s]);
+  powerBtn.disabled = !done;
+
+  if (done) {
+    setStatus('Все компоненты на месте — жми «Включить компьютер»!', 'ok');
+    SFX.success();
+    toast('Все детали установлены!', 'ok');
+  }
+}
+
+/* ============================================================
+   HUD
+   ============================================================ */
+function updateHUD() {
+  const done = REQUIRED.filter(s => state.placed[s]).length;
+  hudProgress.textContent = `${done}/${REQUIRED.length}`;
+  hudScore.textContent = state.score;
+  hudErrors.textContent = state.errors;
+
+  hudProgress.classList.remove('good', 'warn', 'bad');
+  if (done === REQUIRED.length) hudProgress.classList.add('good');
+  else if (done >= 3) hudProgress.classList.add('warn');
+
+  hudErrors.classList.remove('good', 'warn', 'bad');
+  if (state.errors === 0) hudErrors.classList.add('good');
+  else if (state.errors <= 2) hudErrors.classList.add('warn');
+  else hudErrors.classList.add('bad');
+}
+
+/* ============================================================
+   ТАЙМЕР
+   ============================================================ */
+function startTimer() {
+  const diff = DIFFICULTY[state.diff];
+  if (diff.time === 0) {
+    hudTime.textContent = '∞';
+    hudTime.className = 'val good';
+    return;
+  }
+
+  state.timeLeft = diff.time;
+  state.totalTime = diff.time;
+  updateTimerDisplay();
+
+  state.timerId = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+
+    if (state.timeLeft <= 10 && state.timeLeft > 0) SFX.tick();
+
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerId);
+      gameOver();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const diff = DIFFICULTY[state.diff];
+  if (diff.time === 0) return;
+
+  hudTime.textContent = state.timeLeft + 'с';
+  hudTime.className = 'val';
+  if (state.timeLeft <= 10) hudTime.classList.add('bad');
+  else if (state.timeLeft <= 30) hudTime.classList.add('warn');
+  else hudTime.classList.add('good');
+}
+
+/* ============================================================
+   ЗАПУСК ПК
+   ============================================================ */
+powerBtn.addEventListener('click', () => {
+  if (REQUIRED.some(s => !state.placed[s])) return;
+  if (state.booted) return;
+
+  state.booted = true;
+  state.running = false;
+  if (state.timerId) clearInterval(state.timerId);
+
+  powerBtn.disabled = true;
+  SFX.power();
+  caseLed.classList.add('on');
+
+  bootScreen.classList.add('show');
+  bootInner.innerHTML = '';
+
+  const lines = [
+    { text: 'BIOS POST', delay: 200 },
+    { text: `CPU: ${state.placed.cpu.name}`, delay: 700 },
+    { text: `RAM: ${state.placed.ram.name}`, delay: 1200 },
+    { text: `GPU: ${state.placed.gpu.name}`, delay: 1700 },
+    { text: `Storage: ${state.placed.storage.name}`, delay: 2200 }
+  ];
+
+  lines.forEach(l => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = 'line ok';
+      div.textContent = l.text;
+      bootInner.appendChild(div);
+    }, l.delay);
+  });
+
+  setTimeout(() => {
+    const final = document.createElement('div');
+    final.className = 'final';
+    final.textContent = '► Система запущена! 🎉';
+    bootInner.appendChild(final);
+    SFX.success();
+  }, 2800);
+
+  setTimeout(() => {
+    showWinScreen();
+  }, 3600);
+});
+
+/* ============================================================
+   ЭКРАН ПОБЕДЫ
+   ============================================================ */
+function showWinScreen() {
+  const diff = DIFFICULTY[state.diff];
+
+  const base = 100;
+  const timeBonus = diff.time > 0
+    ? Math.round((state.timeLeft / diff.time) * 150)
+    : 100;
+  const errorPenalty = state.errors * diff.penalty;
+  state.score = Math.max(0, Math.round((base + timeBonus - errorPenalty) * diff.mult));
+
+  $('winTime').textContent = diff.time > 0
+    ? (diff.time - state.timeLeft) + 'с'
+    : '∞';
+  $('winScore').textContent = state.score;
+  $('winErrors').textContent = state.errors;
+  $('winDiff').textContent = diff.name;
+
+  winScreen.classList.add('show');
+}
+
+/* ============================================================
+   ПРОИГРЫШ
+   ============================================================ */
+function gameOver() {
+  state.running = false;
+  SFX.error();
+  setStatus('⏰ Время вышло! Попробуй ещё раз.', 'err');
+  toast('Время вышло!', 'err');
+
+  setTimeout(() => {
+    winScreen.classList.add('show');
+    $('winTime').textContent = '0с';
+    $('winScore').textContent = '0';
+    $('winErrors').textContent = state.errors;
+    $('winDiff').textContent = DIFFICULTY[state.diff].name;
+    winScreen.querySelector('.win-emoji').textContent = '⏰';
+    winScreen.querySelector('h3').textContent = 'Время вышло!';
+    winScreen.querySelector('p').textContent = 'Попробуй ещё раз — ты почти успел!';
+  }, 800);
+}
+
+/* ============================================================
+   СБРОС / СТАРТ
+   ============================================================ */
+function resetGame() {
+  if (state.timerId) clearInterval(state.timerId);
+
+  state.placed = {};
+  state.errors = 0;
+  state.score = 0;
+  state.booted = false;
+  state.running = false;
+  state.timeLeft = 0;
+
+  caseEl.querySelectorAll('.gslot').forEach(slot => {
+    slot.classList.remove('filled', 'hint');
+    slot.querySelector('.s-content').innerHTML = '<span class="empty">пусто</span>';
+  });
+
+  bootScreen.classList.remove('show');
+  bootInner.innerHTML = '';
+  caseLed.classList.remove('on');
+  powerBtn.disabled = true;
+
+  renderParts();
+  updateHUD();
+  hudTime.textContent = '—';
+  hudTime.className = 'val';
+  setStatus('Перетащи все комплектующие в корпус', '');
+}
+
+function startGame() {
+  resetGame();
+  state.running = true;
+  gameStart.classList.add('hidden');
+  winScreen.classList.remove('show');
+  winScreen.querySelector('.win-emoji').textContent = '🎉';
+  winScreen.querySelector('h3').textContent = 'Компьютер собран!';
+  winScreen.querySelector('p').textContent = 'Система успешно запущена. Отличная работа!';
+
+  startTimer();
+
+  if (DIFFICULTY[state.diff].hints) {
+    const mbSlot = caseEl.querySelector('.gslot[data-slot="mb"]');
+    mbSlot.classList.add('hint');
+  }
+}
+
+/* ============================================================
+   DRAG & DROP
+   ============================================================ */
+caseEl.addEventListener('dragover', e => {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  caseEl.classList.add('drag-over');
+});
+
+caseEl.addEventListener('dragleave', e => {
+  if (!caseEl.contains(e.relatedTarget)) {
+    caseEl.classList.remove('drag-over');
+  }
+});
+
+caseEl.addEventListener('drop', e => {
+  e.preventDefault();
+  caseEl.classList.remove('drag-over');
+
+  const id = e.dataTransfer.getData('text/plain');
+  const part = PARTS.find(p => p.id === id);
+  if (!part || !state.running) return;
+
+  tryPlace(part);
+});
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.diff = btn.dataset.diff;
+    SFX.tick();
+  });
+});
+
+$('startGameBtn').addEventListener('click', startGame);
+$('restartGameBtn').addEventListener('click', startGame);
+
+$('againBtn').addEventListener('click', () => {
+  winScreen.classList.remove('show');
+  startGame();
+});
+
+$('menuBtn').addEventListener('click', () => {
+  winScreen.classList.remove('show');
+  gameStart.classList.remove('hidden');
+  resetGame();
+});
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+renderParts();
+updateHUD();
+</script>
+
+</body>
+</html>
